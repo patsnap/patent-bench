@@ -24,10 +24,11 @@ A benchmark for evaluating **patent machine translation systems**, covering both
 
 | Attribute | Value |
 |-----------|-------|
-| **Total samples** | 2,498 |
+| **Total samples** | 881 |
+| **Data file** | `data/881_test.jsonl` |
 | **Translation directions** | CN→EN / EN→CN |
-| **CN→EN samples** | 2,498 |
-| **EN→CN samples** | 1,428 |
+| **CN→EN samples** | 881 |
+| **EN→CN samples** | 854 |
 | **IPC coverage** | All 8 sections: A / B / C / D / E / F / G / H |
 | **Text granularity** | Word, character, sentence, paragraph, document |
 | **License** | CC BY-NC 4.0 |
@@ -51,26 +52,29 @@ This bench evaluates patent translation systems on the following capabilities:
 | `ipc` | string | IPC top-level class (A–H; `Zero` if unclassified) |
 | `content_cn` | string | Chinese source text |
 | `content_en` | string | English source text (reference answer for CN→EN; `Zero` if unavailable) |
-| `label_1` | string | Text granularity: `词` / `字` / `句` / `段` / `篇` (word / char / sentence / paragraph / document) |
+| `label_1` | string | Text granularity: `word` / `character` / `sentence` / `paragraph` / `document` |
 | `label_2` | string | Evaluation dimension (see table below) |
-| `label_3` | string | Text origin (special context marker): `摘要` / `权利要求` / `说明书`, etc.; `Zero` if not applicable |
-| `special_cn` | string / list | Chinese special terms (used for professional metrics); `Zero` if none |
-| `special_en` | string / list | English special terms (used for professional metrics); `Zero` if none |
-| `domain` | string | Domain label; `Zero` if none |
+| `label_3` | string | Text origin (special context marker): `short` (short sentence) / `abstract` / `claims` / `description` / `technical_field` / `background` / `summary` / `brief_description_of_drawings` / `detailed_description` / `english_title`; `Zero` if not applicable, `null` for some samples |
+| `special_cn` | string | Chinese special terms (used for professional metrics); `Zero` if none, `null` for some samples |
+| `special_en` | string | English special terms (used for professional metrics); `Zero` if none, `null` for some samples |
+| `domain` | string | Domain label: `mechanical_engineering` / `computer_science` / `materials` / `medicine` / `electrical`; `Zero` if none, `null` for some samples |
 
 ### label_2 Values
 
 | label_2 | Category | Description | Count |
 |---------|----------|-------------|-------|
-| terminology_accuracy | Professional | Whether patent terminology is accurately translated | 638 |
-| terminology_consistency | Professional | Whether the same term is translated consistently | 377 |
-| normal_sentence | General accuracy | Translation quality of regular sentences | 375 |
-| normal_character | General accuracy | Translation quality of regular characters/words | 365 |
-| paragraph_accuracy | General accuracy | Paragraph-level translation quality | 294 |
-| special_character | Professional | Whether special symbols/characters are handled correctly | 235 |
-| special_sentence | Professional | Whether special sentence structures are translated correctly | 151 |
-| patent_writing_norm | Professional | Whether the translation conforms to patent writing norms | 55 |
-| document_accuracy | General accuracy | Full-document translation quality | 8 |
+| terminology_accuracy | Professional | Whether patent terminology is accurately translated | 205 |
+| normal_sentence | General accuracy | Translation quality of regular sentences | 129 |
+| normal_character | General accuracy | Translation quality of regular characters/words | 125 |
+| terminology_consistency | Professional | Whether the same term is translated consistently | 124 |
+| paragraph_accuracy | General accuracy | Paragraph-level translation quality | 110 |
+| special_character | Professional | Whether special symbols/characters are handled correctly | 80 |
+| special_sentence | Professional | Whether special sentence structures are translated correctly | 57 |
+| document_accuracy | General accuracy | Full-document translation quality | 24 |
+| patent_writing_norm | Professional | Whether the translation conforms to patent writing norms | 19 |
+| title_writing_norm | Professional | Whether the translated patent title conforms to writing norms | 8 |
+
+> `patent_writing_norm` and `title_writing_norm` entries have `content_en` set to `Zero`. They apply to CN→EN only and are excluded from the EN→CN sample count.
 
 ## Data Distribution
 
@@ -78,25 +82,25 @@ This bench evaluates patent translation systems on the following capabilities:
 
 | Granularity | Count | Ratio |
 |-------------|-------|-------|
-| Word (词) | 1,015 | 40.6% |
-| Character (字) | 600 | 24.0% |
-| Sentence (句) | 526 | 21.1% |
-| Paragraph (段) | 294 | 11.8% |
-| Document (篇) | 63 | 2.5% |
+| Word (词) | 329 | 37.3% |
+| Character (字) | 205 | 23.3% |
+| Sentence (句) | 194 | 22.0% |
+| Paragraph (段) | 110 | 12.5% |
+| Document (篇) | 43 | 4.9% |
 
 ### By IPC Technical Domain
 
 | IPC | Domain | Count |
 |-----|--------|-------|
-| H | Electricity | 235 |
-| G | Physics | 200 |
-| C | Chemistry; Metallurgy | 198 |
-| B | Performing Operations; Transporting | 185 |
-| A | Human Necessities | 160 |
-| D | Textiles; Paper | 155 |
-| F | Mechanical Engineering; Lighting; Heating; Weapons; Blasting | 150 |
-| E | Fixed Constructions | 145 |
-| — | No IPC label | 1,070 |
+| G | Physics | 90 |
+| H | Electricity | 89 |
+| C | Chemistry; Metallurgy | 70 |
+| B | Performing Operations; Transporting | 66 |
+| A | Human Necessities | 65 |
+| D | Textiles; Paper | 52 |
+| F | Mechanical Engineering; Lighting; Heating; Weapons; Blasting | 52 |
+| E | Fixed Constructions | 49 |
+| — | No IPC label | 348 |
 
 ## Evaluation Metrics
 
@@ -165,6 +169,7 @@ Whether the translation meets USPTO patent writing requirements.
 | label_2 | Calculation | Description |
 |---------|-------------|-------------|
 | patent_writing_norm | Ratio of matched convention phrases (0–1) | ACC: whether patent section names (abstract, claims, technical field, background, summary, detailed description, etc.) are correctly translated |
+| title_writing_norm | Not yet implemented in the scoring script | Writing conventions for translated patent titles (`special_en` is the article list `[a，an，the]`) |
 
 ### Hallucination and Omission Metrics
 
@@ -198,7 +203,7 @@ Bilingual (CN/EN) patent text pairs were collected from the PatSnap patent datab
 
 ### 2. Stratified Annotation
 
-Samples were annotated by text granularity (word / character / sentence / paragraph / document) and evaluation dimension (general accuracy / terminology accuracy / terminology consistency / patent writing conventions / special characters / special sentences) to ensure sufficient coverage of each dimension.
+Samples were annotated by text granularity (word / character / sentence / paragraph / document) and evaluation dimension (general accuracy / terminology accuracy / terminology consistency / patent writing conventions / title writing conventions / special characters / special sentences) to ensure sufficient coverage of each dimension.
 
 ### 3. Professional Annotation
 
@@ -217,7 +222,7 @@ import json, sys
 sys.path.insert(0, "../common/metrics")
 from translation_metrics import evaluate
 
-# Add translation result field to each record in test_dataset.jsonl
+# Add translation result field to each record in data/881_test.jsonl
 # CN→EN: add content_cn_translate field
 # EN→CN: add content_en_translate field
 
@@ -230,7 +235,7 @@ Example output:
 ```json
 {
   "direction": "cn2en",
-  "total": 1469,
+  "total": 881,
   "accuracy_by_label": {
     "normal_sentence": 72.34,
     "terminology_accuracy": 85.10,

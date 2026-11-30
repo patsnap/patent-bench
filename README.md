@@ -40,7 +40,7 @@ PatSnap Patent Bench covers **8 capabilities across 4 directions**.
 
 | Bench | Task | Samples | Status |
 |---|---|:---:|---|
-| [**patent-translation**](./patent-translation) | Patent translation quality (CN↔EN), covering terminology accuracy/consistency, patent writing conventions, hallucination, and omission | 2,498 | **Released v1.0** |
+| [**patent-translation**](./patent-translation) | Patent translation quality (CN↔EN), covering terminology accuracy/consistency, patent writing conventions, hallucination, and omission | 881 | **Released v1.0** |
 
 ### Feature Comparison
 

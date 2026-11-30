@@ -8,10 +8,11 @@
 
 | 属性 | 取值 |
 |----------|-------|
-| **样本总数** | 2,498 |
+| **样本总数** | 881 |
+| **数据文件** | `data/881_test.jsonl` |
 | **翻译方向** | 中翻英（CN→EN）/ 英翻中（EN→CN） |
-| **中翻英可用条数** | 2,498 |
-| **英翻中可用条数** | 1,428 |
+| **中翻英可用条数** | 881 |
+| **英翻中可用条数** | 854 |
 | **IPC 覆盖** | A / B / C / D / E / F / G / H 八大技术领域 |
 | **文本粒度** | 词、字、句、段、篇 |
 | **许可协议** | CC BY-NC 4.0 |
@@ -35,26 +36,29 @@
 | `ipc` | string | IPC 一级分类（A–H，无分类记为 `Zero`）                        |
 | `content_cn` | string | 中文原文                                              |
 | `content_en` | string | 英文原文（中翻英的标准答案；`Zero` 表示该条无英文）                     |
-| `label_1` | string | 文本粒度：`词` / `字` / `句` / `段` / `篇`                  |
+| `label_1` | string | 文本粒度：`word` / `character` / `sentence` / `paragraph` / `document`（词 / 字 / 句 / 段 / 篇） |
 | `label_2` | string | 评测维度（见下表）                                         |
-| `label_3` | string | 文本来源（特殊场景标记）：`摘要` / `权利要求` / `说明书` 等，无来源记为 `Zero` |
-| `special_cn` | string / list | 中文特殊词/术语（用于专业性指标），无则为 `Zero`                      |
-| `special_en` | string / list | 英文特殊词/术语（用于专业性指标），无则为 `Zero`                      |
-| `domain` | string | 领域标签，无则为 `Zero`                                   |
+| `label_3` | string | 文本来源（特殊场景标记）：`short`（短句）/ `abstract` / `claims` / `description` / `technical_field` / `background` / `summary` / `brief_description_of_drawings` / `detailed_description` / `english_title`；无来源记为 `Zero`，部分样本为 `null` |
+| `special_cn` | string | 中文特殊词/术语（用于专业性指标），无则为 `Zero`，部分样本为 `null` |
+| `special_en` | string | 英文特殊词/术语（用于专业性指标），无则为 `Zero`，部分样本为 `null` |
+| `domain` | string | 领域标签：`mechanical_engineering` / `computer_science` / `materials` / `medicine` / `electrical`，无则为 `Zero`，部分样本为 `null` |
 
 ### label_2 取值说明
 
 | label_2 | 类别 | 说明 | 条数 |
 |---------|------|------|------|
-| terminology_accuracy | 专业性 | 专利术语翻译是否准确 | 638 |
-| terminology_consistency | 专业性 | 同一术语在文中译法是否一致 | 377 |
-| normal_sentence | 普通准确性 | 常规句子翻译质量 | 375 |
-| normal_character | 普通准确性 | 常规字符/词汇翻译质量 | 365 |
-| paragraph_accuracy | 普通准确性 | 段落级翻译质量 | 294 |
-| special_character | 专业性 | 特殊符号/字符是否正确处理 | 235 |
-| special_sentence | 专业性 | 特殊句式是否正确翻译 | 151 |
-| patent_writing_norm | 专业性 | 译文是否符合专利文书规范 | 55 |
-| document_accuracy | 普通准确性 | 全文篇章级翻译质量 | 8 |
+| terminology_accuracy | 专业性 | 专利术语翻译是否准确 | 205 |
+| normal_sentence | 普通准确性 | 常规句子翻译质量 | 129 |
+| normal_character | 普通准确性 | 常规字符/词汇翻译质量 | 125 |
+| terminology_consistency | 专业性 | 同一术语在文中译法是否一致 | 124 |
+| paragraph_accuracy | 普通准确性 | 段落级翻译质量 | 110 |
+| special_character | 专业性 | 特殊符号/字符是否正确处理 | 80 |
+| special_sentence | 专业性 | 特殊句式是否正确翻译 | 57 |
+| document_accuracy | 普通准确性 | 全文篇章级翻译质量 | 24 |
+| patent_writing_norm | 专业性 | 译文是否符合专利文书规范 | 19 |
+| title_writing_norm | 专业性 | 专利标题译文是否符合书写规范 | 8 |
+
+> `patent_writing_norm` 与 `title_writing_norm` 的 `content_en` 为 `Zero`，只用于中翻英方向，不计入英翻中可用条数。
 
 ## 数据分布
 
@@ -62,25 +66,25 @@
 
 | 粒度 | 条数 | 占比 |
 |------|------|------|
-| word | 1,015 | 40.6% |
-| character | 600 | 24.0% |
-| sentence | 526 | 21.1% |
-| paragraph | 294 | 11.8% |
-| document | 63 | 2.5% |
+| word | 329 | 37.3% |
+| character | 205 | 23.3% |
+| sentence | 194 | 22.0% |
+| paragraph | 110 | 12.5% |
+| document | 43 | 4.9% |
 
 ### 按 IPC 技术领域
 
 | IPC | 技术领域 | 条数 |
 |-----|---------|------|
-| H | 电学 | 235 |
-| G | 物理 | 200 |
-| C | 化学；冶金 | 198 |
-| B | 作业；运输 | 185 |
-| A | 人类生活必需 | 160 |
-| D | 纺织；造纸 | 155 |
-| F | 机械工程；照明；加热；武器；爆破 | 150 |
-| E | 固定建筑物 | 145 |
-| 无 | 无 IPC 标注 | 1,070 |
+| G | 物理 | 90 |
+| H | 电学 | 89 |
+| C | 化学；冶金 | 70 |
+| B | 作业；运输 | 66 |
+| A | 人类生活必需 | 65 |
+| D | 纺织；造纸 | 52 |
+| F | 机械工程；照明；加热；武器；爆破 | 52 |
+| E | 固定建筑物 | 49 |
+| 无 | 无 IPC 标注 | 348 |
 
 ## 评估指标
 
@@ -148,6 +152,7 @@
 | label_2 | 计算方式 | 说明 |
 |---------|---------|------|
 | patent_writing_norm | 规范短语命中比例（0–1） | ACC：摘要、权利要求、技术领域、背景技术、概述、具体实施方式等专业名词翻译是否准确 |
+| title_writing_norm | 评测脚本暂未实现 | 专利标题译文的书写规范（`special_en` 为冠词列表 `[a，an，the]`） |
 
 ### 幻觉与漏译指标
 
@@ -179,7 +184,7 @@
 
 ### 2. 评测维度分层
 
-按照文本粒度（word/character/sentence/paragraph/document）和评测维度（普通准确性/terminology_accuracy/terminology_consistency/patent_writing_norm/special_character/special_sentence）对样本进行分层标注，确保各维度均有充足的评测覆盖。
+按照文本粒度（word/character/sentence/paragraph/document）和评测维度（普通准确性/terminology_accuracy/terminology_consistency/patent_writing_norm/title_writing_norm/special_character/special_sentence）对样本进行分层标注，确保各维度均有充足的评测覆盖。
 
 ### 3. 专业性标注
 
@@ -198,7 +203,7 @@ import json, sys
 sys.path.insert(0, "../common/metrics")
 from translation_metrics import evaluate
 
-# 在 test_dataset.jsonl 基础上，为每条记录添加翻译结果字段
+# 在 data/881_test.jsonl 基础上，为每条记录添加翻译结果字段
 # 中翻英：添加 content_cn_translate 字段
 # 英翻中：添加 content_en_translate 字段
 
@@ -211,7 +216,7 @@ print(json.dumps(summary, ensure_ascii=False, indent=2))
 ```json
 {
   "direction": "cn2en",
-  "total": 1469,
+  "total": 881,
   "accuracy_by_label": {
     "normal_sentence": 72.34,
     "terminology_accuracy": 85.10,
